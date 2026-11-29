@@ -1,8 +1,10 @@
 from django.urls import reverse_lazy
 
+from apps.auths.constants import ACCESS_TOKEN_LIFETIME, REFRESH_TOKEN_LIFETIME
 from settings.conf import (
     BASE_DIR,
     BLOG_ALLOWED_HOSTS,
+    BLOG_REDIS_URL,
     BLOG_SECRET_KEY,
 )
 
@@ -95,7 +97,24 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
 }
+
+SIMPLE_JWT ={
+    "ACCESS_TOKEN_LIFETIME": ACCESS_TOKEN_LIFETIME,
+    "REFRESH_TOKEN_LIFETIME": REFRESH_TOKEN_LIFETIME,
+}
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": BLOG_REDIS_URL,
+    },
+}
+
+CELERY_BROKER_URL = BLOG_REDIS_URL
 
 LOG_DIR = BASE_DIR / "logs"
 LOG_DIR.mkdir(exist_ok=True)
